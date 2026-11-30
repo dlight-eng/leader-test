@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Адмінка: Лідерство + Lean</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: діловий журнал оцінювання — швидко знайти кандидата і прочитати висновок
+   IDEA: картка з особової справи + зведена «карта» кадрового резерву
+   PICTURE: таблиця кандидатів; у картці — профіль компетенцій і умов
+   COLOUR and TYPE: Overpass; суша #fbfbf2, море #bfe3ee, контур #a8551b, чорнило #13242e, маршрут #d6127e
+   LAYOUT: одна колонка до 1080px, зверху підсумок, нижче таблиця або картка */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e8efe9);--sea:light-dark(#bfe3ee,#173847);
+--card:light-dark(#ffffff,#132a35);--line:light-dark(#d9d6c4,#2a4552);--brown:light-dark(#a8551b,#e0965c);
+--route:light-dark(#d6127e,#ff5fb0);--mute:light-dark(#5a6a70,#9fb3ba);--ok:light-dark(#2f7d4f,#6fd39a);--bad:light-dark(#b3261e,#ff8a80);--blue:light-dark(#1f6683,#8fd0ea)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+header.top{background:var(--sea);padding:20px max(4vw,16px)}
+header.top>div{max-width:1080px;margin:0 auto;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.wrap{max-width:1080px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 64px}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.05;margin:0;font-weight:800}
+h2{font-size:clamp(22px,3vw,30px);line-height:1.15;margin:0 0 6px;font-weight:800;text-wrap:balance}
+h3{font-size:18px;margin:26px 0 8px}
+p{margin:0 0 10px}.mute{color:var(--mute);font-size:14px}.hide{display:none!important}
+input,select{font:inherit;font-size:16px;padding:11px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:46px}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--route);outline-offset:2px}
+.btn{font:inherit;font-weight:800;min-height:46px;padding:10px 20px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.login{max-width:420px;margin:6vh auto 0}
+.login label{display:block;font-weight:600;margin:16px 0 6px}.login input{width:100%}
+.err{color:var(--bad);font-size:14px;margin-top:10px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.facts div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.facts b{display:block;font-size:clamp(22px,3vw,30px);line-height:1.1}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 12px}.tools input{flex:1 1 220px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}tbody tr:hover{background:color-mix(in srgb,var(--sea) 40%,transparent)}
+.namebtn{font:inherit;font-weight:700;color:var(--ink);background:none;border:0;padding:0;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.pill{display:inline-block;font-size:13px;padding:2px 10px;border-radius:20px;background:color-mix(in srgb,var(--blue) 15%,transparent);color:var(--blue);white-space:nowrap}
+.pill.top{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.pill.low{background:color-mix(in srgb,var(--brown) 18%,transparent);color:var(--brown)}
+.flag{color:var(--bad);font-weight:800;white-space:nowrap}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}
+.quad div{border:1.5px dashed var(--line);border-radius:10px;padding:10px;font-size:14px;min-height:58px}
+.quad div.on{border:2px solid var(--route);background:color-mix(in srgb,var(--route) 10%,transparent);font-weight:600}
+.quad b{display:block;font-size:22px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:4px 10px;align-items:center;font-size:15px}
+.bar .t{grid-column:1/3;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:5px}.bar b{text-align:right}
+ul{padding-left:20px;margin:6px 0}li{margin:6px 0}
+.redbox{border-left:4px solid var(--bad);padding:8px 14px;background:color-mix(in srgb,var(--bad) 8%,transparent);border-radius:0 10px 10px 0}
+details{margin-top:22px}summary{cursor:pointer;font-weight:800;font-size:18px;min-height:44px;display:flex;align-items:center}
+.ans td{font-size:14px}.ans .ok{color:var(--ok);font-weight:700}.ans .no{color:var(--bad);font-weight:700}
+.scroll{overflow-x:auto}
+.head{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.empty{padding:40px 16px;text-align:center;color:var(--mute)}
+@media(max-width:760px){.facts{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media print{header.top,.noprint{display:none!important}body{background:#fff;color:#000}.card,table{border-color:#ccc}details{display:block}details>*{display:block}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><div><h1>Лідерство + Lean · адмінка</h1>
+  <div class="noprint" id="topBtns" hidden><button class="btn ghost" id="bRefresh" type="button">Оновити</button> <button class="btn ghost" id="bLogout" type="button">Вийти</button></div></div></header>
+<main class="wrap">
+
+<section id="vLogin" class="login">
+  <h2>Вхід</h2>
+  <p class="mute">Пароль — значення ADMIN_KEY у властивостях Apps Script.</p>
+  <form id="fLogin"><label for="iKey">Пароль</label><input id="iKey" type="password" autocomplete="current-password">
+  <div class="err hide" id="loginErr"></div>
+  <p style="margin-top:16px"><button class="btn" type="submit" id="bLogin">Увійти</button></p></form>
+</section>
+
+<section id="vList" class="hide">
+  <div class="facts" id="sumFacts"></div>
+  <div class="card"><h3 style="margin-top:0">Розподіл за профілями</h3><div class="quad" id="sumQuad"></div>
+    <p class="mute" style="margin:0">Вертикаль — лідерство, горизонталь — Lean; поріг 70%.</p></div>
+  <div class="tools noprint">
+    <input id="iSearch" type="search" placeholder="Пошук: ПІБ, посада, підрозділ" aria-label="Пошук">
+    <select id="sSort" aria-label="Сортування">
+      <option value="date">Спочатку нові</option><option value="total">За загальним балом</option>
+      <option value="lead">За лідерством</option><option value="lean">За Lean</option><option value="flags">За червоними прапорцями</option>
+    </select>
+  </div>
+  <div id="tableBox"></div>
+</section>
+
+<section id="vCard" class="hide"></section>
+</main>
+
+<script>
+{
+const CONFIG={ENDPOINT:'https://script.google.com/macros/s/AKfycbx1J8BX4HGsTZIS4p4P03Yo1WvIOLsPRgF460pJVKyAuchB1Jx8ngX7svianZqEYFc/exec'};
+const PROFILES=['Природний лідер — підсилити Lean','Готовий лідер змін','Потенціал для розвитку','Lean-практик — розвивати лідерство'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const num=v=>{const n=Number(v);return isFinite(n)?n:0};
+const level=p=>p>=80?'Сильна сторона':p>=60?'Розвинено':p>=40?'Зона розвитку':'Критична зона';
+const color=p=>p>=80?'var(--ok)':p>=60?'var(--blue)':p>=40?'var(--brown)':'var(--bad)';
+const fmtDate=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleDateString('uk-UA',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+d.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'})};
+const total=d=>Math.round((num(d.leadPct)+num(d.leanPct))/2);
+const pillCls=p=>p==='Готовий лідер змін'?'pill top':p==='Потенціал для розвитку'?'pill low':'pill';
+let KEY='',ITEMS=[];
+
+function view(v){['vLogin','vList','vCard'].forEach(x=>$(x).classList.toggle('hide',x!==v));$('topBtns').hidden=v==='vLogin';window.scrollTo(0,0)}
+
+async function load(){
+  const r=await fetch(CONFIG.ENDPOINT+'?action=list&key='+encodeURIComponent(KEY));
+  const j=await r.json();
+  if(!j.ok)throw new Error(j.error||'Помилка');
+  ITEMS=(j.items||[]).filter(x=>x&&typeof x==='object');
+}
+
+$('fLogin').addEventListener('submit',async e=>{
+  e.preventDefault();
+  KEY=$('iKey').value.trim();if(!KEY)return;
+  $('bLogin').disabled=true;$('bLogin').textContent='Завантаження…';$('loginErr').classList.add('hide');
+  try{await load();try{sessionStorage.setItem('adm_key',KEY)}catch(_){}
+    renderList();route()}
+  catch(err){$('loginErr').textContent=err.message==='Failed to fetch'?'Немає зв\'язку зі скриптом. Перевірте інтернет і розгортання.':err.message;$('loginErr').classList.remove('hide')}
+  finally{$('bLogin').disabled=false;$('bLogin').textContent='Увійти'}
+});
+$('bLogout').addEventListener('click',()=>{try{sessionStorage.removeItem('adm_key')}catch(_){}KEY='';ITEMS=[];$('iKey').value='';location.hash='';view('vLogin')});
+$('bRefresh').addEventListener('click',async()=>{$('bRefresh').disabled=true;try{await load();renderList();route()}catch(err){alertBox(err.message)}finally{$('bRefresh').disabled=false}});
+function alertBox(m){$('tableBox').insertAdjacentHTML('afterbegin',`<p class="err">${esc(m)}</p>`)}
+
+/* ===== СПИСОК ===== */
+function renderList(){
+  const n=ITEMS.length,avg=k=>n?Math.round(ITEMS.reduce((a,d)=>a+num(d[k]),0)/n):0;
+  const ready=ITEMS.filter(d=>d.profile==='Готовий лідер змін').length;
+  $('sumFacts').innerHTML=`<div><b>${n}</b>кандидатів</div><div><b>${avg('leadPct')}%</b>середнє лідерство</div><div><b>${avg('leanPct')}%</b>середнє Lean</div><div><b>${ready}</b>готові до резерву</div>`;
+  $('sumQuad').innerHTML=PROFILES.map(p=>`<div><b>${ITEMS.filter(d=>d.profile===p).length}</b>${esc(p)}</div>`).join('');
+  renderTable();
+}
+function renderTable(){
+  const q=$('iSearch').value.trim().toLowerCase(),s=$('sSort').value;
+  let rows=ITEMS.map((d,i)=>({d,i})).filter(({d})=>!q||[d.name,d.position,d.dept].join(' ').toLowerCase().includes(q));
+  const key={date:d=>new Date(d.timestamp).getTime()||0,total,lead:d=>num(d.leadPct),lean:d=>num(d.leanPct),flags:d=>(d.redFlags||[]).length}[s];
+  rows.sort((a,b)=>key(b.d)-key(a.d));
+  if(!rows.length){$('tableBox').innerHTML=`<div class="empty card">${ITEMS.length?'Нічого не знайдено.':'Поки що жоден кандидат не пройшов тест.'}</div>`;return}
+  $('tableBox').innerHTML=`<table class="stack"><thead><tr><th>ПІБ</th><th>Посада · підрозділ</th><th>Дата</th><th class="n">Лідерство</th><th class="n">Lean</th><th>Профіль</th><th class="n">⚠</th></tr></thead><tbody>`+
+    rows.map(({d,i})=>`<tr data-i="${i}"><td><button class="namebtn" type="button" data-i="${i}">${esc(d.name)}</button></td><td>${esc(d.position)}${d.dept?' · '+esc(d.dept):''}</td><td>${esc(fmtDate(d.timestamp))}</td><td class="n">${num(d.leadPct)}%</td><td class="n">${num(d.leanPct)}%</td><td><span class="${pillCls(d.profile)}">${esc(d.profile)}</span></td><td class="n">${(d.redFlags||[]).length?`<span class="flag">${(d.redFlags||[]).length}</span>`:'—'}</td></tr>`).join('')+'</tbody></table>';
+}
+$('iSearch').addEventListener('input',renderTable);
+$('sSort').addEventListener('change',renderTable);
+$('tableBox').addEventListener('click',e=>{const t=e.target.closest('[data-i]');if(t)location.hash='c'+(ITEMS[+t.dataset.i].row||t.dataset.i)});
+
+/* ===== КАРТКА КАНДИДАТА ===== */
+const bars=obj=>'<div class="bars">'+Object.entries(obj||{}).map(([k,v])=>{v=num(v);return `<div class="bar"><span>${esc(k)} <span class="mute">· ${level(v)}</span></span><b>${v}%</b><div class="t"><i style="width:${v}%;background:${color(v)}"></i></div></div>`}).join('')+'</div>';
+const list=a=>(a&&a.length)?'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'<p class="mute">—</p>';
+function renderCard(d){
+  const ans=(d.answers||[]).map(a=>`<tr><td class="n">${num(a.n)}</td><td>${esc(a.code)}</td><td>${esc(a.cond||a.block)}</td><td>${esc(a.q)}</td><td>${esc(a.a)}${a.flag?' <span class="flag">⚠</span>':''}</td><td class="n">${a.correct?`<span class="${a.correct==='так'?'ok':'no'}">${a.correct==='так'?'✓':'✗'}</span> `:''}${num(a.score)}/${num(a.max)}</td></tr>`).join('');
+  $('vCard').innerHTML=`
+  <div class="head noprint"><button class="btn ghost" type="button" id="bBack">← До списку</button><button class="btn" type="button" id="bPrint">Друк / PDF</button></div>
+  <h2>${esc(d.name)}</h2>
+  <p class="mute">${esc(d.position)}${d.dept?' · '+esc(d.dept):''} · ${esc(fmtDate(d.timestamp))} · ${num(d.durationMin)} хв</p>
+  <div class="facts" style="margin-top:14px"><div><b>${num(d.leadPct)}%</b>лідерство</div><div><b>${num(d.leanPct)}%</b>Lean</div><div><b>${total(d)}%</b>загалом</div><div><b class="${(d.redFlags||[]).length?'flag':''}">${(d.redFlags||[]).length}</b>червоних прапорців</div></div>
+  <div class="card"><h3 style="margin-top:0">Профіль: ${esc(d.profile)}</h3><p>${esc(d.recommendation)}</p>
+    <div class="quad">${PROFILES.map(p=>`<div class="${p===d.profile?'on':''}">${esc(p)}</div>`).join('')}</div></div>
+  ${(d.redFlags||[]).length?`<h3>Червоні прапорці</h3><div class="redbox">${list(d.redFlags)}</div>`:''}
+  <h3>Висновки</h3>${list([...(d.insights||[]),...(d.inconsistencies||[])])}
+  <div class="grid2"><div><h3>Компетенції</h3>${bars(d.comps)}</div><div><h3>Поведінка в різних умовах</h3>${bars(d.conditions)}</div></div>
+  <div class="grid2"><div><h3>Сильні сторони</h3>${list(d.strengths)}</div><div><h3>Зони розвитку</h3>${list(d.weaknesses)}</div></div>
+  <h3>Точки зростання</h3>${list(d.growth)}
+  <details><summary>Усі відповіді (${(d.answers||[]).length})</summary>
+    <div class="scroll" style="margin-top:10px"><table class="ans stack"><thead><tr><th class="n">№</th><th>Код</th><th>Умови</th><th>Питання</th><th>Відповідь</th><th class="n">Бал</th></tr></thead><tbody>${ans}</tbody></table></div></details>`;
+  $('bBack').addEventListener('click',()=>{location.hash=''});
+  $('bPrint').addEventListener('click',()=>{const det=$('vCard').querySelector('details');if(det)det.open=true;try{window.print()}catch(_){}});
+  view('vCard');
+}
+
+/* ===== МАРШРУТ ===== */
+function route(){
+  if(!KEY)return view('vLogin');
+  const m=location.hash.match(/^#c(\d+)$/);
+  if(m){const d=ITEMS.find(x=>String(x.row)===m[1])||ITEMS[+m[1]];if(d)return renderCard(d)}
+  view('vList');
+}
+window.addEventListener('hashchange',route);
+
+let saved='';try{saved=sessionStorage.getItem('adm_key')||''}catch(_){}
+if(saved){$('iKey').value=saved;$('fLogin').requestSubmit()}
+}
+</script>
+</body>
+</html>
