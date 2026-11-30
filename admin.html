@@ -59,6 +59,16 @@ tbody tr{cursor:pointer}tbody tr:hover{background:color-mix(in srgb,var(--sea) 4
 .bar .t{grid-column:1/3;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
 .bar .t i{display:block;height:100%;border-radius:5px}.bar b{text-align:right}
 ul{padding-left:20px;margin:6px 0}li{margin:6px 0}
+.bar .t{position:relative}.bar .t s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.55}
+.dim{border-top:1px solid var(--line);padding:12px 0}.dim:first-child{border-top:0}
+.dim p{margin:6px 0 0;font-size:15px}
+.miss{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--card)}
+.miss .q{font-weight:600;margin-bottom:6px}.miss .row2{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 10px;font-size:15px}
+.miss .lab{color:var(--mute);font-size:14px}.miss .good{color:var(--ok)}.miss .badc{color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.chip{border:1px solid var(--line);border-radius:20px;padding:4px 12px;font-size:14px;background:var(--card)}
+.chip b{font-weight:800}.chip.s{border-color:var(--ok);color:var(--ok)}
+.toc{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}.toc a{font-size:14px;color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:6px 12px;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+@media(min-width:900px){.toc{position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}}
 .redbox{border-left:4px solid var(--bad);padding:8px 14px;background:color-mix(in srgb,var(--bad) 8%,transparent);border-radius:0 10px 10px 0}
 details{margin-top:22px}summary{cursor:pointer;font-weight:800;font-size:18px;min-height:44px;display:flex;align-items:center}
 .ans td{font-size:14px}.ans .ok{color:var(--ok);font-weight:700}.ans .no{color:var(--bad);font-weight:700}
@@ -108,8 +118,8 @@ const PROFILES=['Природний лідер — підсилити Lean','Г�
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const num=v=>{const n=Number(v);return isFinite(n)?n:0};
-const level=p=>p>=80?'Сильна сторона':p>=60?'Розвинено':p>=40?'Зона розвитку':'Критична зона';
-const color=p=>p>=80?'var(--ok)':p>=60?'var(--blue)':p>=40?'var(--brown)':'var(--bad)';
+const level=p=>p>=75?'Сильна сторона':p>=55?'Розвинено':p>=40?'Зона розвитку':'Критична зона';
+const color=p=>p>=75?'var(--ok)':p>=55?'var(--blue)':p>=40?'var(--brown)':'var(--bad)';
 const fmtDate=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleDateString('uk-UA',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+d.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'})};
 const total=d=>Math.round((num(d.leadPct)+num(d.leanPct))/2);
 const pillCls=p=>p==='Готовий лідер змін'?'pill top':p==='Потенціал для розвитку'?'pill low':'pill';
@@ -159,26 +169,55 @@ $('sSort').addEventListener('change',renderTable);
 $('tableBox').addEventListener('click',e=>{const t=e.target.closest('[data-i]');if(t)location.hash='c'+(ITEMS[+t.dataset.i].row||t.dataset.i)});
 
 /* ===== КАРТКА КАНДИДАТА ===== */
-const bars=obj=>'<div class="bars">'+Object.entries(obj||{}).map(([k,v])=>{v=num(v);return `<div class="bar"><span>${esc(k)} <span class="mute">· ${level(v)}</span></span><b>${v}%</b><div class="t"><i style="width:${v}%;background:${color(v)}"></i></div></div>`}).join('')+'</div>';
+const groupAvg=(field)=>{const acc={};ITEMS.forEach(d=>Object.entries(d[field]||{}).forEach(([k,v])=>{(acc[k]=acc[k]||[]).push(num(v))}));
+  return Object.fromEntries(Object.entries(acc).map(([k,a])=>[k,Math.round(a.reduce((x,y)=>x+y,0)/a.length)]))};
+const bars=(obj,avg)=>'<div class="bars">'+Object.entries(obj||{}).map(([k,v])=>{v=num(v);const a=avg&&avg[k]!=null&&ITEMS.length>1?avg[k]:null;
+  return `<div class="bar"><span>${esc(k)} <span class="mute">· ${level(v)}${a!=null?` · група ${a}%`:''}</span></span><b>${v}%</b><div class="t"><i style="width:${v}%;background:${color(v)}"></i>${a!=null?`<s style="left:${a}%" title="Середнє по групі"></s>`:''}</div></div>`}).join('')+'</div>';
 const list=a=>(a&&a.length)?'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'<p class="mute">—</p>';
 function renderCard(d){
+  const avgC=groupAvg('comps'),avgK=groupAvg('conditions');
+  const tm=d.timing||{};
+  const dims=(d.dimDetail||[]).map(x=>`<div class="dim"><div class="bar"><span><b>${esc(x.name)}</b> <span class="mute">· ${esc(x.type)} · ${esc(x.level)}</span></span><b>${num(x.pct)}%</b><div class="t"><i style="width:${num(x.pct)}%;background:${color(num(x.pct))}"></i></div></div><p>${esc(x.text)}</p></div>`).join('');
+  const styles=(d.styles||[]).map(x=>`<span class="chip${x.code==='S'?' s':''}" title="${esc(x.desc)}"><b>${num(x.n)}</b> ${esc(x.name)}</span>`).join('');
+  const styleLegend=(d.styles||[]).map(x=>`<li><b>${esc(x.name)}</b> — ${esc(x.desc)}</li>`).join('');
+  const condRows=(d.condStyle||[]).map(c=>`<tr><td>${esc(c.cond)}</td><td class="n">${num(c.pct)}%</td><td class="n">${num(c.sys)}%</td><td>${esc(c.main)}</td></tr>`).join('');
+  const misses=(d.caseMisses||[]).map(m=>`<div class="miss"><div class="q">${esc(m.code)} · ${esc(m.cond)}${m.flag?' <span class="flag">⚠</span>':''} · ${num(m.score)}/${num(m.max)}</div><p class="mute" style="margin:0 0 8px">${esc(m.q)}</p>
+    <div class="row2"><span class="lab">Обрав</span><span class="badc">${esc(m.chosen)} <span class="mute">(${esc(m.style)})</span></span><span class="lab">Краще</span><span class="good">${esc(m.best)}</span></div></div>`).join('');
+  const gaps=(d.gaps||[]).map(g=>`<div class="miss"><div class="q">${esc(g.code)} · ${esc(g.topic)}</div><p class="mute" style="margin:0 0 8px">${esc(g.q)}</p>
+    <div class="row2"><span class="lab">Відповів</span><span class="badc">${esc(g.chosen)}</span><span class="lab">Правильно</span><span class="good">${esc(g.correct)}</span></div></div>`).join('');
   const ans=(d.answers||[]).map(a=>`<tr><td class="n">${num(a.n)}</td><td>${esc(a.code)}</td><td>${esc(a.cond||a.block)}</td><td>${esc(a.q)}</td><td>${esc(a.a)}${a.flag?' <span class="flag">⚠</span>':''}</td><td class="n">${a.correct?`<span class="${a.correct==='так'?'ok':'no'}">${a.correct==='так'?'✓':'✗'}</span> `:''}${num(a.score)}/${num(a.max)}</td></tr>`).join('');
+  const hasNew=!!d.dimDetail;
   $('vCard').innerHTML=`
   <div class="head noprint"><button class="btn ghost" type="button" id="bBack">← До списку</button><button class="btn" type="button" id="bPrint">Друк / PDF</button></div>
   <h2>${esc(d.name)}</h2>
   <p class="mute">${esc(d.position)}${d.dept?' · '+esc(d.dept):''} · ${esc(fmtDate(d.timestamp))} · ${num(d.durationMin)} хв</p>
-  <div class="facts" style="margin-top:14px"><div><b>${num(d.leadPct)}%</b>лідерство</div><div><b>${num(d.leanPct)}%</b>Lean</div><div><b>${total(d)}%</b>загалом</div><div><b class="${(d.redFlags||[]).length?'flag':''}">${(d.redFlags||[]).length}</b>червоних прапорців</div></div>
+  ${hasNew?`<nav class="toc noprint"><a href="#s-sum">Підсумок</a><a href="#s-dims">Компетенції</a><a href="#s-style">Стиль рішень</a><a href="#s-miss">Розбір ситуацій</a><a href="#s-gaps">Прогалини Lean</a><a href="#s-iv">Співбесіда</a><a href="#s-all">Усі відповіді</a></nav>`:''}
+  <div id="s-sum" class="facts" style="margin-top:14px"><div><b>${num(d.leadPct)}%</b>лідерство</div><div><b>${num(d.leanPct)}%</b>Lean</div><div><b>${total(d)}%</b>загалом</div><div><b class="${(d.redFlags||[]).length?'flag':''}">${(d.redFlags||[]).length}</b>червоних прапорців</div></div>
   <div class="card"><h3 style="margin-top:0">Профіль: ${esc(d.profile)}</h3><p>${esc(d.recommendation)}</p>
     <div class="quad">${PROFILES.map(p=>`<div class="${p===d.profile?'on':''}">${esc(p)}</div>`).join('')}</div></div>
   ${(d.redFlags||[]).length?`<h3>Червоні прапорці</h3><div class="redbox">${list(d.redFlags)}</div>`:''}
-  <h3>Висновки</h3>${list([...(d.insights||[]),...(d.inconsistencies||[])])}
-  <div class="grid2"><div><h3>Компетенції</h3>${bars(d.comps)}</div><div><h3>Поведінка в різних умовах</h3>${bars(d.conditions)}</div></div>
+  <h3>Ключові висновки</h3>${list([...(d.insights||[]),...(d.styleSummary||[]),...(d.inconsistencies||[])])}
   <div class="grid2"><div><h3>Сильні сторони</h3>${list(d.strengths)}</div><div><h3>Зони розвитку</h3>${list(d.weaknesses)}</div></div>
-  <h3>Точки зростання</h3>${list(d.growth)}
-  <details><summary>Усі відповіді (${(d.answers||[]).length})</summary>
+  <h3 id="s-dims">Компетенції: що стоїть за балом</h3>
+  ${hasNew?`<p class="mute">Риска на шкалі — середнє по всіх кандидатах.</p><div class="card">${dims}</div>`:''}
+  <div class="grid2"><div>${hasNew?'':`<h3>Компетенції</h3>${bars(d.comps,avgC)}`}</div></div>
+  <h3>Поведінка в різних умовах</h3>${bars(d.conditions,avgK)}
+  ${hasNew?`<h3 id="s-style">Стиль рішень у 30 ситуаціях</h3><div class="chips">${styles}</div>
+   <div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>Умови</th><th class="n">Бал</th><th class="n">Системних рішень</th><th>Переважає замість системного</th></tr></thead><tbody>${condRows}</tbody></table></div>
+   <details><summary style="font-size:15px">Що означають стилі</summary><ul>${styleLegend}</ul></details>
+  <h3 id="s-miss">Розбір ситуацій: де обрано не найкращий варіант (${(d.caseMisses||[]).length})</h3>
+   ${misses||'<p class="mute">У всіх ситуаціях обрано найкращий варіант.</p>'}
+  <h3 id="s-gaps">Прогалини в знаннях Lean (${(d.gaps||[]).length} з 20)</h3>
+   ${gaps||'<p class="mute">Усі задачі розв\'язано правильно.</p>'}
+  <h3>Темп відповідей</h3>
+   <p>Середній час: ситуація — <b>${num(tm.avgCaseSec)} с</b>, задача — <b>${num(tm.avgTaskSec)} с</b>. ${(tm.fast||[]).length?`Дуже швидкі відповіді (менше 10 с на ситуацію / 15 с на задачу): ${esc((tm.fast||[]).join(', '))}.`:'Дуже швидких відповідей немає.'}</p>`:''}
+  <h3>План розвитку</h3>${list(d.growth)}
+  ${hasNew?`<h3 id="s-iv">Питання для співбесіди</h3>${list(d.interview)}`:''}
+  <details id="s-all"><summary>Усі відповіді (${(d.answers||[]).length})</summary>
     <div class="scroll" style="margin-top:10px"><table class="ans stack"><thead><tr><th class="n">№</th><th>Код</th><th>Умови</th><th>Питання</th><th>Відповідь</th><th class="n">Бал</th></tr></thead><tbody>${ans}</tbody></table></div></details>`;
   $('bBack').addEventListener('click',()=>{location.hash=''});
-  $('bPrint').addEventListener('click',()=>{const det=$('vCard').querySelector('details');if(det)det.open=true;try{window.print()}catch(_){}});
+  $('bPrint').addEventListener('click',()=>{$('vCard').querySelectorAll('details').forEach(x=>x.open=true);try{window.print()}catch(_){}});
+  $('vCard').querySelectorAll('.toc a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=document.getElementById(a.getAttribute('href').slice(1));if(t)t.scrollIntoView({behavior:'smooth'})}));
   view('vCard');
 }
 
