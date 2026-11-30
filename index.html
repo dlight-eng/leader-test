@@ -322,19 +322,61 @@ const TASKS=[
 {d:{P:3,R:1},q:'Яке формулювання проблеми найкраще для A3?',o:['За жовтень непропаї на центрі №2 — 3,8% рам при цілі 1%; 70% — верхній правий кут','Оператори пайки на центрі №2 працюють неуважно і не стежать за температурою','Потрібно купити новий зварювальний центр замість центру №2','Якість пайки на центрі №2 погана і не відповідає вимогам дилерів']}
 ];
 
+/* ===== ДАНІ ДЛЯ ДЕТАЛЬНОГО АНАЛІЗУ ===== */
+const STYLE={
+ S:{n:'Системний',d:'шукає причину, спирається на факти, залучає людей'},
+ P:{n:'Прагматичний',d:'розумне рішення «тут і зараз», але без усунення причини'},
+ E:{n:'Перекладання',d:'передає рішення і відповідальність керівнику або іншим службам'},
+ Q:{n:'Гасіння пожеж',d:'швидкий обхід, жертвує стандартом або якістю заради результату'},
+ A:{n:'Уникання',d:'пасивність, згладжування, мовчання, щоб не мати конфлікту'},
+ H:{n:'Директивний',d:'тиск, вимоги, покарання, конфронтація'},
+ M:{n:'«Все сам»',d:'бере роботу на себе замість того, щоб залучати і навчати людей'},
+ B:{n:'Формальний',d:'діє «за папером»: службові, підписи, процедури без суті'}
+};
+// стиль кожного варіанта кейсу (у порядку варіантів у CASES)
+const CASE_STY=['ASHE','QSEQ','EBSA','QBSE','MESQ','PSAH','QSEQ','ASHM','ESHM','PPSB','HSQP','PSQA','MSHP','HASB','BSQM','BSQE','QSEQ','QSBP','HMSA','ASEH','ASBH','ESBQ','PSAE','BSHP','QSEH','HSEP','HSPP','BSQE','ASHE','QSPQ'];
+CASES.forEach((C,i)=>C.o.forEach((o,j)=>o[3]=CASE_STY[i][j]));
+const TOPICS=['Розрахунок такт-часу','Вузьке місце, обмежене технологією','Паралельні операції в тіні вузького місця','Потік дорівнює вузькому місцю (TOC), захисний буфер','Плаваюче вузьке місце і склад черги','Контроль біля джерела дефекту','VSM: час виконання і запаси','Цінність чи переробка (ECRS)','Такт для спільної заготівлі','Секвенування під відвантаження','Нелінійна трудомісткість','Тягнуча система і SMED','Розрахунок OEE','Розрахунок кількості канбанів','«5 Чому» і коренева причина','Аналіз Парето','Пока-йоке','Дзідока і реакція керівника','PDCA: закріплення результату','Формулювання проблеми в A3'];
+TASKS.forEach((t,i)=>t.k=TOPICS[i]);
+const NARR={
+ V:['Схильний перекладати рішення і відповідальність на керівника або інші служби; про ризики повідомляє із запізненням.','Відповідає за свою зону, але в складних обставинах чекає рішення керівника.','Бере відповідальність поза межами інструкції, заздалегідь сигналізує про ризики і приходить з рішеннями.'],
+ K:['У складних розмовах або мовчить, або загострює конфлікт; вплив на керівника і суміжників слабкий.','Комунікує коректно, але уникає складних розмов або йде формальним шляхом (службові, скарги).','Доносить позицію фактами, здатен сказати керівнику незручне і домовитися з суміжниками без конфлікту.'],
+ L:['Сприймає людей як виконавців: тиск, норми, заміна замість навчання і залучення.','Підтримує людей, але частіше вирішує сам, ніж навчає; ініціативу не завжди доводить до результату.','Розвиває людей: навчає за стандартом, підтримує ініціативу, залучає бригаду до рішень.'],
+ R:['Рішення на емоціях або навмання, боротьба із симптомами.','Рішення розумні, але здебільшого на досвіді та інтуїції; причину перевіряє не завжди.','Перед рішенням збирає дані, відрізняє симптом від причини, перевіряє рішення на практиці.'],
+ S:['Під тиском плану чи керівника відмовляється від стандартів і перевірок; рішення стають реактивними.','Під тиском частково поступається стандартами, хоча в спокійних умовах діє правильно.','Під тиском зберігає пріоритети «безпека → якість → потік» і не міняє стандарт на обсяг.'],
+ W:['Не бачить втрат: запаси і перевиробництво сприймає як страховку і норму.','Розпізнає очевидні втрати, але створює приховані — запас «про всяк випадок», виробництво наперед.','Бачить втрати в потоці (запаси, перевиробництво, переміщення) і не створює їх «для зручності».'],
+ ST:['Сприймає стандарти як бюрократію і легко відмовляється від них заради швидкості.','Дотримується стандарту, але формально, або дозволяє обходити його в аврал.','Розуміє стандарт як основу покращень: дотримується сам і оновлює разом з людьми.'],
+ F:['Мислить завантаженням окремих операцій, а не потоком; не розуміє такт і вузьке місце.','Знає базові поняття потоку, але помиляється в застосуванні: вузьке місце, буфери, планування за складом черги.','Розуміє такт, вузьке місце, тягнучу систему і FIFO; правильно рахує і планує потік.'],
+ Q:['Вважає якість задачею ВТК; брак доробляє або пропускає далі.','Розуміє важливість якості, але покладається на контроль на виході і ручні перевірки.','Вбудовує якість у процес: зупинка при відхиленні, пока-йоке, TPM, контроль біля джерела.'],
+ P:['Бореться з наслідками і шукає винних замість причин.','Знаходить причини, але не завжди закріплює рішення в стандарті.','Вирішує проблеми системно: факти, коренева причина, PDCA, закріплення результату.']
+};
+const INTERVIEW={
+ V:['Розкажіть про випадок, коли ви взялися за задачу поза своїми обов\'язками. Що зробили і чим закінчилось?','Коли востаннє ви попереджали керівника про ризик зриву? Як саме?'],
+ K:['Опишіть ситуацію, коли довелося сказати керівнику те, що йому неприємно чути. Як ви це зробили?','Як ви домовлялися з дільницею, що передавала вам брак або незавершену роботу?'],
+ L:['Як ви навчали нового працівника останнього разу? Що робили покроково?','Розкажіть про ідею колеги, яку ви допомогли втілити.'],
+ R:['Згадайте рішення, ухвалене без повної інформації. Як ви перевіряли, що воно правильне?','Яку проблему ви вирішили назавжди, а не тимчасово? Як знайшли причину?'],
+ S:['Опишіть день, коли «горів» план. Що ви не дозволили собі пропустити навіть тоді?','Чи порушували ви стандарт під тиском? Що з цього винесли?'],
+ W:['Назвіть три втрати, які ви бачите на своїй дільниці щодня, і скільки часу вони забирають.','Чому запас «про всяк випадок» може шкодити виробництву?'],
+ ST:['Що ви зробите, якщо оператор знайшов кращий спосіб, ніж у стандарті?','Навіщо стандарт, якщо досвідчений працівник і так знає роботу?'],
+ F:['Поясніть своїми словами, чим такт відрізняється від часу циклу.','Де зараз вузьке місце потоку і як ви це визначили?'],
+ Q:['Що ви робите, коли бачите дефект, який прийшов з попередньої операції?','Наведіть приклад рішення з вашого досвіду, яке унеможливлює помилку.'],
+ P:['Пройдіть «5 Чому» для однієї проблеми вашої дільниці.','Як ви перевіряєте, що покращення тримається через місяць?']
+};
+
 /* ===== ПОБУДОВА ===== */
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const $=id=>document.getElementById(id);
-const KEY='leanLeaderTest_v2';
+const KEY='leanLeaderTest_v3';
 let S=null;
 
 function build(){
   // шаблон: кейс, задача, кейс, кейс, задача → 30 кейсів + 20 задач
   const qs=[];let ci=0,ti=0;const pat='CTCCT';
   for(let k=0;k<50;k++){
-    if(pat[k%5]==='C'){const C=CASES[ci++];qs.push({t:'C',id:C.id,c:C.c,pair:C.pair||'',q:C.q,o:shuffle(C.o.map(([x,s,f])=>({x,s,f:!!f})))})}
-    else{const T=TASKS[ti];qs.push({t:'T',id:ti+1,q:T.q,o:shuffle(T.o.map((x,j)=>({x,s:j===0?T.d:{},ok:j===0})))});ti++}
+    if(pat[k%5]==='C'){const C=CASES[ci++];const tot=o=>Object.values(o[1]).reduce((a,b)=>a+b,0);const bi=C.o.reduce((b,o,i,a)=>tot(o)>tot(a[b])?i:b,0);
+      qs.push({t:'C',id:C.id,c:C.c,pair:C.pair||'',q:C.q,o:shuffle(C.o.map(([x,s,f,st],j)=>({x,s,f:!!f,st,b:j===bi})))})}
+    else{const T=TASKS[ti];qs.push({t:'T',id:ti+1,k:T.k,q:T.q,o:shuffle(T.o.map((x,j)=>({x,s:j===0?T.d:{},ok:j===0})))});ti++}
   }
   return qs;
 }
@@ -342,8 +384,9 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
 function show(id){['sIntro','sQuiz','sDone'].forEach(s=>$(s).classList.toggle('hide',s!==id));window.scrollTo(0,0)}
 
+function spend(){if(!S.tm)S.tm=Array(50).fill(0);if(S.q0)S.tm[S.i]+=Date.now()-S.q0;S.q0=Date.now()}
 function renderQ(){
-  const i=S.i,Q=S.qs[i],a=S.ans[i];
+  const i=S.i,Q=S.qs[i],a=S.ans[i];if(!S.q0)S.q0=Date.now();
   $('route').innerHTML=S.qs.map((q,k)=>`<i class="${S.ans[k]!=null?(q.t==='C'?'l':'k'):''}${k===i?' cur':''}"></i>`).join('');
   $('counter').textContent=`Питання ${i+1} з ${S.qs.length}`;
   const tag=Q.t==='C'?'<span class="tag l">Ситуація · як ви найімовірніше вчините?</span>':'<span class="tag k">Задача</span>';
@@ -354,8 +397,8 @@ function renderQ(){
   $('bNext').textContent=i===S.qs.length-1?'Завершити':'Далі';
 }
 $('qBox').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;S.ans[S.i]=+b.dataset.k;save();renderQ()});
-$('bPrev').addEventListener('click',()=>{if(S.i>0){S.i--;save();renderQ()}});
-$('bNext').addEventListener('click',()=>{if(S.ans[S.i]==null)return;if(S.i<S.qs.length-1){S.i++;save();renderQ();window.scrollTo(0,0)}else finish()});
+$('bPrev').addEventListener('click',()=>{if(S.i>0){spend();S.i--;save();renderQ()}});
+$('bNext').addEventListener('click',()=>{if(S.ans[S.i]==null)return;spend();if(S.i<S.qs.length-1){S.i++;save();renderQ();window.scrollTo(0,0)}else finish()});
 $('fIntro').addEventListener('submit',e=>{
   e.preventDefault();
   const name=$('iName').value.trim(),pos=$('iPos').value.trim();
@@ -365,8 +408,8 @@ $('fIntro').addEventListener('submit',e=>{
 });
 
 /* ===== АНАЛІЗ ===== */
-const level=p=>p>=80?'Сильна сторона':p>=60?'Розвинено':p>=40?'Зона розвитку':'Критична зона';
-const color=p=>p>=80?'var(--ok)':p>=60?'#3a8fb0':p>=40?'var(--brown)':'var(--bad)';
+const level=p=>p>=75?'Сильна сторона':p>=55?'Розвинено':p>=40?'Зона розвитку':'Критична зона';
+const color=p=>p>=75?'var(--ok)':p>=55?'#3a8fb0':p>=40?'var(--brown)':'var(--bad)';
 const pc=(g,m)=>m?Math.round(g/m*100):0;
 
 function analyse(){
@@ -419,9 +462,48 @@ function analyse(){
 
   const sorted=Object.keys(DIM).sort((a,b)=>pct[b]-pct[a]);
   const strengths=sorted.filter(d=>pct[d]>=75).map(d=>`${DIM[d].n} — ${pct[d]}%`);
-  const weak=sorted.filter(d=>pct[d]<60).reverse();
+  const weak=sorted.filter(d=>pct[d]<55).reverse();
   const growth=(weak.length?weak:sorted.slice().reverse()).slice(0,3).map(d=>`${DIM[d].n} (${pct[d]}%): ${DIM[d].g}`);
-  return {lead,lean,profile,rec,pct,cpct,strengths,weaknesses:weak.map(d=>`${DIM[d].n} — ${pct[d]}%`),growth,flags,inconsist,insights,answers};
+  /* --- детальний аналіз --- */
+  const lv=p=>p>=75?2:p>=55?1:0;
+  const dimDetail=Object.keys(DIM).map(d=>({code:d,name:DIM[d].n,type:DIM[d].t==='L'?'Лідерство':'Lean',pct:pct[d],level:level(pct[d]),text:NARR[d][lv(pct[d])]}));
+  // стилі рішень
+  const stAll={},stCond={};Object.keys(COND).forEach(c=>stCond[c]={});
+  const caseMisses=[],gaps=[];
+  const tm=S.tm||[];let tC=0,nC=0,tT=0,nT=0,fast=[];
+  S.qs.forEach((Q,k)=>{
+    const o=Q.o[S.ans[k]],sec=Math.round((tm[k]||0)/1000);
+    if(Q.t==='C'){
+      stAll[o.st]=(stAll[o.st]||0)+1;stCond[Q.c][o.st]=(stCond[Q.c][o.st]||0)+1;
+      tC+=sec;nC++;if(sec&&sec<10)fast.push('К'+Q.id);
+      if(!o.b){const b=Q.o.find(x=>x.b);const got=Object.values(o.s).reduce((a,c)=>a+c,0),mx=Object.values(b.s).reduce((a,c)=>a+c,0);
+        caseMisses.push({code:'К'+Q.id,cond:COND[Q.c],q:Q.q,chosen:o.x,style:STYLE[o.st]?STYLE[o.st].n:'',best:b.x,score:got,max:mx,flag:o.f})}
+    }else{
+      tT+=sec;nT++;if(sec&&sec<15)fast.push('З'+Q.id);
+      if(!o.ok)gaps.push({code:'З'+Q.id,topic:Q.k,q:Q.q,chosen:o.x,correct:Q.o.find(x=>x.ok).x});
+    }
+  });
+  caseMisses.sort((a,b)=>(b.max-b.score)-(a.max-a.score));
+  const styles=Object.keys(STYLE).filter(k=>stAll[k]).sort((a,b)=>stAll[b]-stAll[a]).map(k=>({code:k,name:STYLE[k].n,desc:STYLE[k].d,n:stAll[k],pct:Math.round(stAll[k]/30*100)}));
+  const condStyle=Object.keys(COND).map(c=>{const e=Object.entries(stCond[c]).sort((a,b)=>b[1]-a[1]);const tot=e.reduce((a,x)=>a+x[1],0);
+    const nonS=e.filter(x=>x[0]!=='S');return {cond:COND[c],pct:cpct[c],sys:Math.round((stCond[c].S||0)/tot*100),main:nonS.length?STYLE[nonS[0][0]].n:'—',mix:e.map(([k,v])=>STYLE[k].n+' '+v).join(', ')}});
+  const styleSummary=[];
+  const sysP=Math.round((stAll.S||0)/30*100);
+  styleSummary.push(`Системний підхід обрано в ${stAll.S||0} з 30 ситуацій (${sysP}%).`);
+  const alt=styles.filter(x=>x.code!=='S');
+  if(alt.length)styleSummary.push(`Основний альтернативний стиль — «${alt[0].name}» (${alt[0].n} з 30): ${alt[0].desc}.`);
+  const pr=condStyle.filter(c=>['Тиск часу та плану','Криза та невизначеність','Взаємодія з керівником'].includes(c.cond));
+  const calm=condStyle.find(c=>c.cond==='Звичайна робота');
+  const worst=pr.slice().sort((a,b)=>a.sys-b.sys)[0];
+  if(worst&&calm&&calm.sys-worst.sys>=25)styleSummary.push(`У звичайних умовах системний підхід — ${calm.sys}%, а в умовах «${worst.cond}» — лише ${worst.sys}%; тут переважає стиль «${worst.main}».`);
+  const timing={totalMin:Math.round((S.end-S.start)/60000),avgCaseSec:nC?Math.round(tC/nC):0,avgTaskSec:nT?Math.round(tT/nT):0,fast};
+  if(fast.length>=8)insights.push(`Багато дуже швидких відповідей (${fast.length}): можлива неуважність або відповіді навмання — результат варто перевірити на співбесіді.`);
+  const iv=[];
+  sorted.slice().reverse().slice(0,3).forEach(d=>INTERVIEW[d].forEach(q=>iv.push(`${DIM[d].n}: ${q}`)));
+  if(flags.length)iv.push('Червоні прапорці: попросіть пояснити вибір у кейсах '+flags.map(f=>f.split(' ')[1]).join(', ')+'. Що могло б змінити рішення?');
+  if(inconsist.length)iv.push('Парні кейси: поставте ту саму ситуацію усно двічі — спокійно і під тиском — і порівняйте відповіді.');
+  return {lead,lean,profile,rec,pct,cpct,strengths,weaknesses:weak.map(d=>`${DIM[d].n} — ${pct[d]}%`),growth,flags,inconsist,insights,answers,
+    dimDetail,styles,condStyle,styleSummary,caseMisses,gaps,timing,interview:iv};
 }
 
 function bars(keys,names,vals){return '<div class="bars">'+keys.map(k=>`<div class="bar"><span>${esc(names[k])} <span class="mute">· ${level(vals[k])}</span></span><b>${vals[k]}%</b><div class="t"><i style="width:${vals[k]}%;background:${color(vals[k])}"></i></div></div>`).join('')+'</div>'}
@@ -466,7 +548,8 @@ function finish(){
     comps:Object.fromEntries(Object.keys(DIM).map(d=>[DIM[d].n,R.pct[d]])),
     conditions:Object.fromEntries(Object.keys(COND).map(c=>[COND[c],R.cpct[c]])),
     insights:R.insights,inconsistencies:R.inconsist,
-    strengths:R.strengths,weaknesses:R.weaknesses,growth:R.growth,redFlags:R.flags,answers:R.answers};
+    strengths:R.strengths,weaknesses:R.weaknesses,growth:R.growth,redFlags:R.flags,answers:R.answers,
+    dimDetail:R.dimDetail,styles:R.styles,condStyle:R.condStyle,styleSummary:R.styleSummary,caseMisses:R.caseMisses,gaps:R.gaps,timing:R.timing,interview:R.interview};
   show('sDone');
   $('doneTitle').textContent=`Дякуємо, ${S.name.split(' ')[0]||S.name}!`;
   $('report').innerHTML=CONFIG.SHOW_RESULTS?reportHTML(R):'<p>Результати отримає ваш керівник і обговорить їх з вами.</p>';
